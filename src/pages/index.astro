@@ -12,30 +12,115 @@ import Footer from '../components/Footer.astro';
 			description="Nauwkeurig 3D CAD-tekenwerk, reverse engineering en technisch herstel van machineonderdelen in België en Nederland." 
 		/>
 		<style>
+			:root {
+				--primary: #0f172a;
+				--accent: #2563eb;
+				--accent-hover: #1d4ed8;
+				--bg-light: #f8fafc;
+				--border: #e2e8f0;
+				--text-muted: #475569;
+			}
+			body {
+				font-family: system-ui, -apple-system, sans-serif;
+				color: var(--primary);
+				line-height: 1.6;
+			}
+			/* Admin Toolbar (Alleen zichtbaar na inloggen met jouw code) */
+			#admin-bar {
+				display: none;
+				position: fixed;
+				bottom: 20px;
+				right: 20px;
+				background: #0f172a;
+				color: white;
+				padding: 14px 18px;
+				border-radius: 12px;
+				box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+				z-index: 9999;
+				gap: 10px;
+				flex-wrap: wrap;
+				align-items: center;
+				border: 1px solid #334155;
+			}
+			#admin-bar.active {
+				display: flex;
+			}
+			.admin-btn {
+				padding: 8px 14px;
+				border-radius: 6px;
+				border: none;
+				font-weight: 600;
+				font-size: 0.85rem;
+				cursor: pointer;
+				transition: 0.2s;
+			}
+			.btn-online { background: #16a34a; color: white; }
+			.btn-offline { background: #dc2626; color: white; }
+			.btn-edit { background: #2563eb; color: white; }
+			.btn-media { background: #7c3aed; color: white; }
+			.btn-export { background: #f59e0b; color: #0f172a; }
+			.btn-logout { background: #475569; color: white; }
+
+			/* Highlight bij tekst bewerken */
+			body.edit-mode [data-editable] {
+				outline: 2px dashed #2563eb;
+				outline-offset: 4px;
+				border-radius: 4px;
+				cursor: text;
+			}
+			body.edit-mode [data-editable]:focus {
+				outline: 2px solid #16a34a;
+				background: #eff6ff;
+			}
+
+			/* Offline / Onderhoudsscherm */
+			#offline-screen {
+				display: none;
+				min-height: 70vh;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				text-align: center;
+				padding: 3rem 1.5rem;
+				background: var(--bg-light);
+				border-radius: 12px;
+				margin: 2rem 0;
+				border: 1px solid var(--border);
+			}
+			body.site-offline #main-content {
+				display: none;
+			}
+			body.site-offline #offline-screen {
+				display: flex;
+			}
+
+			/* Professionele Lay-out */
 			.hero {
-				padding: 3rem 0 2rem;
-				border-bottom: 1px solid #e5e7eb;
+				padding: 4rem 0 3rem;
+				border-bottom: 1px solid var(--border);
 			}
 			.badge {
 				display: inline-block;
 				background: #eff6ff;
-				color: #1d4ed8;
-				font-weight: 600;
+				color: var(--accent);
+				font-weight: 700;
 				font-size: 0.85rem;
-				padding: 0.3rem 0.75rem;
+				padding: 0.35rem 0.85rem;
 				border-radius: 999px;
 				margin-bottom: 1rem;
+				text-transform: uppercase;
+				letter-spacing: 0.04em;
 			}
 			.hero h1 {
-				font-size: 2.5rem;
-				line-height: 1.2;
-				margin-bottom: 1rem;
+				font-size: clamp(2rem, 4vw, 3rem);
+				line-height: 1.15;
+				margin-bottom: 1.25rem;
 			}
 			.hero p {
 				font-size: 1.15rem;
-				color: #4b5563;
-				max-width: 650px;
-				margin-bottom: 1.75rem;
+				color: var(--text-muted);
+				max-width: 680px;
+				margin-bottom: 2rem;
 			}
 			.btn-group {
 				display: flex;
@@ -43,109 +128,210 @@ import Footer from '../components/Footer.astro';
 				flex-wrap: wrap;
 			}
 			.btn-primary {
-				background: #111827;
-				color: #ffffff !important;
-				padding: 0.75rem 1.5rem;
-				border-radius: 6px;
+				background: var(--primary);
+				color: #fff !important;
+				padding: 0.85rem 1.75rem;
+				border-radius: 8px;
 				text-decoration: none;
 				font-weight: 600;
 			}
-			.btn-primary:hover {
-				background: #2563eb;
-			}
+			.btn-primary:hover { background: var(--accent); }
 			.btn-secondary {
-				border: 1px solid #d1d5db;
-				color: #111827 !important;
-				padding: 0.75rem 1.5rem;
-				border-radius: 6px;
+				border: 1px solid #cbd5e1;
+				color: var(--primary) !important;
+				padding: 0.85rem 1.75rem;
+				border-radius: 8px;
 				text-decoration: none;
 				font-weight: 600;
 			}
-			.services {
-				padding: 3rem 0;
+			.section {
+				padding: 3.5rem 0;
+				border-bottom: 1px solid var(--border);
 			}
-			.grid {
+			.grid-3 {
 				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+				grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 				gap: 1.5rem;
 				margin-top: 1.5rem;
 			}
 			.card {
-				border: 1px solid #e5e7eb;
+				border: 1px solid var(--border);
+				border-radius: 10px;
+				padding: 1.75rem;
+				background: #fff;
+				box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+			}
+			.card h3 { margin-top: 0; font-size: 1.25rem; }
+			.card p { color: var(--text-muted); margin-bottom: 0; font-size: 0.95rem; }
+
+			/* Portfolio / Foto's & Video's */
+			.media-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+				gap: 1.5rem;
+				margin-top: 1.5rem;
+			}
+			.media-item {
+				border: 1px solid var(--border);
+				border-radius: 10px;
+				overflow: hidden;
+				background: #fff;
+			}
+			.media-item img, .media-item video, .media-item iframe {
+				width: 100%;
+				height: 220px;
+				object-fit: cover;
+				display: block;
+				border: none;
+			}
+			.media-caption {
+				padding: 1rem;
+			}
+			.media-caption h4 { margin: 0 0 0.25rem; font-size: 1.05rem; }
+			.media-caption p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+
+			/* Werkwijze Stappen */
+			.step-num {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 32px;
+				height: 32px;
+				background: var(--accent);
+				color: white;
+				border-radius: 50%;
+				font-weight: bold;
+				margin-bottom: 0.75rem;
+			}
+
+			/* Contactformulier */
+			.contact-box {
+				background: var(--bg-light);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				padding: 2.5rem;
+				margin-top: 3rem;
+			}
+			.form-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 1rem;
+				margin-top: 1.5rem;
+			}
+			@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+			.form-group label {
+				display: block;
+				font-weight: 600;
+				font-size: 0.9rem;
+				margin-bottom: 0.35rem;
+			}
+			input, textarea, select {
+				width: 100%;
+				padding: 0.75rem;
+				border: 1px solid #cbd5e1;
+				border-radius: 6px;
+				font-size: 1rem;
+				box-sizing: border-box;
+				background: #fff;
+			}
+			.full-width { grid-column: 1 / -1; }
+			.submit-btn {
+				background: var(--accent);
+				color: white;
+				border: none;
+				padding: 0.9rem 2rem;
 				border-radius: 8px;
-				padding: 1.5rem;
-				background: #ffffff;
+				font-size: 1rem;
+				font-weight: 600;
+				cursor: pointer;
 			}
-			.card h3 {
-				margin-top: 0;
-				font-size: 1.25rem;
-				margin-bottom: 0.5rem;
-			}
-			.card p {
-				color: #4b5563;
-				font-size: 0.95rem;
-				margin: 0;
-			}
-			.cta-box {
-				background: #f9fafb;
-				border: 1px solid #e5e7eb;
-				border-radius: 8px;
-				padding: 2rem;
-				margin: 2rem 0;
+			.submit-btn:hover { background: var(--accent-hover); }
+
+			/* Subtiele Admin Login Knop onderaan */
+			#secret-login-trigger {
+				display: block;
+				text-align: center;
+				font-size: 0.75rem;
+				color: #94a3b8;
+				margin: 1.5rem 0 2rem;
+				cursor: pointer;
+				user-select: none;
 			}
 		</style>
 	</head>
 	<body>
 		<Header />
+
 		<main>
-			<section class="hero">
-				<span class="badge">CAD Engineering &amp; Technisch Herstel</span>
-				<h1>Precisie in 3D-ontwerp en herstel van onderdelen.</h1>
-				<p>
-					<strong>Tolerixia</strong> helpt bedrijven en particulieren met nauwkeurig CAD-tekenwerk, 
-					reverse engineering van versleten componenten en duurzame mechanische herstellingen.
-				</p>
-				<div class="btn-group">
-					<a href="#contact" class="btn-primary">Offerte of advies aanvragen</a>
-					<a href="#diensten" class="btn-secondary">Bekijk onze diensten</a>
-				</div>
-			</section>
+			<!-- OFFLINE / ONDERHOUD SCHERM -->
+			<div id="offline-screen">
+				<span class="badge">Onderhoud / Maintenance</span>
+				<h1>Tolerixia is momenteel tijdelijk offline</h1>
+				<p>Wij werken achter de schermen aan nieuwe CAD-projecten en updates. Neem voor dringende herstellingen contact op via <a href="mailto:tolerixia@gmail.com">tolerixia@gmail.com</a>.</p>
+			</div>
 
-			<section id="diensten" class="services">
-				<h2>Wat wij doen</h2>
-				<div class="grid">
-					<div class="card">
-						<h3>3D CAD &amp; Productontwerp</h3>
-						<p>
-							Van ruwe schets tot productierijpe 3D-modellen (.STEP, .STL) en 2D-werktekeningen met exacte maattoleranties.
-						</p>
+			<!-- LIVE WEBSITE INHOUD -->
+			<div id="main-content">
+				<!-- HERO -->
+				<section class="hero">
+					<span class="badge" data-editable="hero-badge">CAD Engineering &amp; Technisch Herstel</span>
+					<h1 data-editable="hero-title">Precisie in 3D-ontwerp en herstel van machineonderdelen.</h1>
+					<p data-editable="hero-desc">
+						<strong>Tolerixia</strong> helpt bedrijven en particulieren met nauwkeurig CAD-tekenwerk, reverse engineering van versleten componenten en duurzame mechanische herstellingen.
+					</p>
+					<div class="btn-group">
+						<a href="#contact" class="btn-primary">Offerte of advies aanvragen</a>
+						<a href="#projecten" class="btn-secondary">Bekijk realisaties</a>
 					</div>
-					<div class="card">
-						<h3>Reverse Engineering</h3>
-						<p>
-							Geen tekening meer van een gebroken onderdeel? Wij meten het op, tekenen het na in CAD en verbeteren zwakke punten.
-						</p>
-					</div>
-					<div class="card">
-						<h3>Revisie &amp; Repair</h3>
-						<p>
-							Herstellen, aanpassen en opnieuw inzetbaar maken van mechanische onderdelen en behuizingen om stilstand te voorkomen.
-						</p>
-					</div>
-				</div>
-			</section>
+				</section>
 
-			<section id="contact" class="cta-box">
-				<h2>Klaar om een onderdeel te laten tekenen of herstellen?</h2>
-				<p>
-					Stuur een foto, schets of technische vraag door. Je ontvangt snel een helder voorstel op maat.
-				</p>
-				<p>
-					<strong>E-mail:</strong> <a href="mailto:info@tolerixia.be">info@tolerixia.be</a><br />
-					<strong>Regio:</strong> België &amp; Nederland
-				</p>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+				<!-- DIENSTEN -->
+				<section id="diensten" class="section">
+					<h2 data-editable="services-title">Onze Engineering Diensten</h2>
+					<div class="grid-3">
+						<div class="card">
+							<h3 data-editable="srv1-title">3D CAD &amp; Productontwerp</h3>
+							<p data-editable="srv1-desc">Van ruwe schets tot productierijpe 3D-modellen (.STEP, .STL) en 2D-werktekeningen met exacte maattoleranties.</p>
+						</div>
+						<div class="card">
+							<h3 data-editable="srv2-title">Reverse Engineering</h3>
+							<p data-editable="srv2-desc">Geen tekening meer van een gebroken onderdeel? Wij meten het op, tekenen het na in CAD en verbeteren zwakke punten.</p>
+						</div>
+						<div class="card">
+							<h3 data-editable="srv3-title">Revisie &amp; Repair</h3>
+							<p data-editable="srv3-desc">Herstellen, aanpassen en opnieuw inzetbaar maken van mechanische onderdelen en behuizingen om stilstand te voorkomen.</p>
+						</div>
+					</div>
+				</section>
+
+				<!-- PORTFOLIO / FOTO'S & VIDEO'S -->
+				<section id="projecten" class="section">
+					<h2 data-editable="portfolio-title">Recente Projecten &amp; CAD Realisaties</h2>
+					<p data-editable="portfolio-sub" style="color: var(--text-muted);">Een greep uit onze 3D-modellen, herstellingen en maatwerkonderdelen.</p>
+					
+					<div class="media-grid" id="media-gallery">
+						<div class="media-item">
+							<img src="https://unsplash.com" alt="CAD 3D ontwerp" />
+							<div class="media-caption">
+								<h4 data-editable="proj1-title">Tandwielkast Reverse Engineering</h4>
+								<p data-editable="proj1-desc">Opmeting en 3D-reconstructie van een niet langer leverbaar industrieel tandwiel.</p>
+							</div>
+						</div>
+						<div class="media-item">
+							<img src="https://unsplash.com" alt="Mechanische herstelling" />
+							<div class="media-caption">
+								<h4 data-editable="proj2-title">Behuizing &amp; Lagerpassing Herstel</h4>
+								<p data-editable="proj2-desc">Precisie-aanpassing en versterking van een gescheurde aluminium montagebeugel.</p>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- WERKWIJZE -->
+				<section class="section">
+					<h2 data-editable="process-title">Hoe wij werken</h2>
+					<div class="grid-3">
+						<div class="card">
+							<div class="step-num">1</div>
+							<h3 data-editable="step1-title">Analyse &amp; Opmeting</h3>
+
