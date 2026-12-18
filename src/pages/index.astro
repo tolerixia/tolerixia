@@ -1,233 +1,132 @@
-const EXPECTED_HASH = "e355581458e2a39e8d3d4a969f896134b5c5b71802f7a0b6011b088b9b70415c";
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
 
-async function verifyCode(code) {
-	if (!code) return false;
-	const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code));
-	return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('') === EXPECTED_HASH;
-}
+<!doctype html>
+<html lang="nl">
+	<head>
+		<BaseHead 
+			title="Tolerixia | CAD Engineering, Reverse Engineering & Herstellingen" 
+			description="Nauwkeurig 3D CAD-tekenwerk, reverse engineering en technisch herstel van machineonderdelen." 
+		/>
+		<style>
+			:root { --primary: #0f172a; --accent: #2563eb; --bg-light: #f8fafc; --border: #e2e8f0; --text-muted: #475569; --sidebar-width: 280px; }
+			body { font-family: system-ui, -apple-system, sans-serif; color: var(--primary); line-height: 1.6; margin: 0; transition: padding-left 0.25s ease; }
+			body.editor-open { padding-left: var(--sidebar-width); }
+			#jw-sidebar { position: fixed; top: 0; left: calc(-1 * var(--sidebar-width)); width: var(--sidebar-width); height: 100vh; background: #111827; color: #f8fafc; z-index: 10000; display: flex; flex-direction: column; border-right: 1px solid #374151; transition: left 0.25s ease; overflow-y: auto; }
+			body.editor-open #jw-sidebar { left: 0; }
+			.jw-header { padding: 1.25rem; background: #030712; border-bottom: 1px solid #1f2937; }
+			.jw-header h3 { margin: 0; font-size: 1.1rem; color: #60a5fa; }
+			.jw-header p { margin: 0.25rem 0 0; font-size: 0.78rem; color: #9ca3af; }
+			.jw-section { padding: 1rem 1.25rem; border-bottom: 1px solid #1f2937; }
+			.jw-label { font-size: 0.72rem; text-transform: uppercase; color: #9ca3af; font-weight: 700; margin-bottom: 0.75rem; display: block; }
+			.jw-elements-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+			.jw-block-btn { background: #1f2937; border: 1px solid #374151; color: #f3f4f6; padding: 0.75rem 0.5rem; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+			.jw-block-btn:hover { background: #2563eb; }
+			.jw-action-btn { width: 100%; padding: 0.75rem; border-radius: 8px; border: none; font-weight: 600; font-size: 0.88rem; cursor: pointer; margin-bottom: 0.5rem; }
+			.btn-status-online { background: #16a34a; color: white; }
+			.btn-status-offline { background: #dc2626; color: white; }
+			.btn-publish { background: #f59e0b; color: #0f172a; }
+			.btn-reset { background: #374151; color: #e5e7eb; font-size: 0.8rem; }
+			.btn-logout { background: transparent; border: 1px solid #4b5563; color: #d1d5db; margin-top: 0.5rem; }
+			body.editor-open [data-editable] { outline: 1px dashed #3b82f6; outline-offset: 4px; border-radius: 4px; cursor: text; }
+			body.editor-open [data-editable]:focus { outline: 2px solid #16a34a; background: #eff6ff; }
+			.editable-block { position: relative; }
+			.block-controls { display: none; position: absolute; top: 8px; right: 8px; background: #0f172a; border-radius: 6px; padding: 4px; gap: 4px; z-index: 50; }
+			body.editor-open .editable-block:hover .block-controls { display: flex; }
+			.ctrl-mini { background: #1e293b; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 0.75rem; cursor: pointer; }
+			.ctrl-del:hover { background: #dc2626; }
+			#offline-screen { display: none; min-height: 70vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 3rem 1.5rem; background: var(--bg-light); border-radius: 12px; margin: 2rem 0; border: 1px solid var(--border); }
+			body.site-offline #main-content { display: none; }
+			body.site-offline #offline-screen { display: flex; }
+			.page-container { max-width: 960px; margin: 0 auto; padding: 0 1.5rem; }
+			.hero { padding: 4rem 0 3rem; border-bottom: 1px solid var(--border); }
+			.badge { display: inline-block; background: #eff6ff; color: var(--accent); font-weight: 700; font-size: 0.85rem; padding: 0.35rem 0.85rem; border-radius: 999px; margin-bottom: 1rem; text-transform: uppercase; }
+			.hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; margin-bottom: 1.25rem; }
+			.hero p { font-size: 1.15rem; color: var(--text-muted); max-width: 680px; margin-bottom: 2rem; }
+			.btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+			.btn-primary { background: var(--primary); color: #fff !important; padding: 0.85rem 1.75rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+			.btn-secondary { border: 1px solid #cbd5e1; color: var(--primary) !important; padding: 0.85rem 1.75rem; border-radius: 8px; text-decoration: none; font-weight: 600; }
+			.section { padding: 3.5rem 0; border-bottom: 1px solid var(--border); }
+			.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+			.card { border: 1px solid var(--border); border-radius: 10px; padding: 1.75rem; background: #fff; }
+			.media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+			.media-item { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; }
+			.media-item img, .media-item video, .media-item iframe { width: 100%; height: 220px; object-fit: cover; display: block; border: none; }
+			.media-caption { padding: 1.25rem; }
+			#custom-blocks-container { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; }
+			.custom-text-box { padding: 1.75rem; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+			.contact-box { background: var(--bg-light); border: 1px solid var(--border); border-radius: 12px; padding: 2.5rem; margin-top: 3rem; }
+			.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
+			@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+			.form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; }
+			input, textarea, select { width: 100%; padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; box-sizing: border-box; background: #fff; }
+			.full-width { grid-column: 1 / -1; }
+			.submit-btn { background: var(--accent); color: white; border: none; padding: 0.9rem 2rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+			#secret-login-trigger { display: block; text-align: center; font-size: 0.75rem; color: #94a3b8; margin: 1.5rem 0 2rem; cursor: pointer; }
+		</style>
+	</head>
+	<body>
+		<aside id="jw-sidebar">
+			<div class="jw-header"><h3>Tolerixia Studio</h3><p>Visuele Website Editor</p></div>
+			<div class="jw-section">
+				<span class="jw-label">Website Status</span>
+				<button type="button" id="toggle-online-btn" class="jw-action-btn btn-status-offline">Site staat ONLINE (Zet Offline)</button>
+			</div>
+			<div class="jw-section">
+				<span class="jw-label">Element Toevoegen</span>
+				<div class="jw-elements-grid">
+					<button type="button" class="jw-block-btn" id="add-text-btn"><span>📝</span>Tekstblok</button>
+					<button type="button" class="jw-block-btn" id="add-photo-btn"><span>🖼️</span>Foto</button>
+					<button type="button" class="jw-block-btn" id="add-video-btn"><span>🎬</span>Video</button>
+					<button type="button" class="jw-block-btn" id="add-service-btn"><span>⚙️</span>Dienstkaart</button>
+				</div>
+			</div>
+			<div class="jw-section">
+				<span class="jw-label">Opslaan &amp; Publiceren</span>
+				<button type="button" id="publish-btn" class="jw-action-btn btn-publish">Kopieer voor Live Site</button>
+				<button type="button" id="reset-btn" class="jw-action-btn btn-reset">Herstel originele tekst</button>
+			</div>
+			<div class="jw-section" style="margin-top: auto; border-bottom: none;">
+				<button type="button" id="logout-btn" class="jw-action-btn btn-logout">Editor Sluiten &amp; Uitloggen</button>
+			</div>
+		</aside>
 
-function isAuth() {
-	return sessionStorage.getItem('tolerixia_auth') === EXPECTED_HASH;
-}
+		<Header />
 
-function openEditor() {
-	document.body.classList.add('editor-open');
-	document.querySelectorAll('[data-editable]').forEach(el => el.contentEditable = "true");
-}
+		<div class="page-container">
+			<div id="offline-screen">
+				<span class="badge">Onderhoud / Maintenance</span>
+				<h1>Tolerixia is momenteel tijdelijk offline</h1>
+				<p>Wij werken achter de schermen aan nieuwe CAD-projecten. Neem contact op via <a href="mailto:tolerixia@gmail.com">tolerixia@gmail.com</a>.</p>
+			</div>
 
-function closeEditor() {
-	document.body.classList.remove('editor-open');
-	document.querySelectorAll('[data-editable]').forEach(el => el.contentEditable = "false");
-}
+			<div id="main-content">
+				<section class="hero">
+					<span class="badge" data-editable="hero-badge">CAD Engineering &amp; Technisch Herstel</span>
+					<h1 data-editable="hero-title">Precisie in 3D-ontwerp en herstel van machineonderdelen.</h1>
+					<p data-editable="hero-desc"><strong>Tolerixia</strong> helpt bedrijven en particulieren met nauwkeurig CAD-tekenwerk, reverse engineering en duurzame mechanische herstellingen.</p>
+					<div class="btn-group">
+						<a href="#contact" class="btn-primary">Offerte of advies aanvragen</a>
+						<a href="#projecten" class="btn-secondary">Bekijk realisaties</a>
+					</div>
+				</section>
 
-function updateOnlineUI(offline) {
-	document.body.classList.toggle('site-offline', offline);
-	const btn = document.getElementById('toggle-online-btn');
-	if (btn) {
-		btn.textContent = offline ? "Site staat OFFLINE (Zet Online)" : "Site staat ONLINE (Zet Offline)";
-		btn.className = offline ? "jw-action-btn btn-status-online" : "jw-action-btn btn-status-offline";
-	}
-}
-
-function getBlocks() {
-	return JSON.parse(localStorage.getItem('tolerixia_blocks') || '[]');
-}
-
-function saveBlocks(blocks) {
-	localStorage.setItem('tolerixia_blocks', JSON.stringify(blocks));
-	document.querySelectorAll('.dyn-block').forEach(el => el.remove());
-	blocks.forEach((b, i) => renderBlock(b, i));
-	if (isAuth()) openEditor();
-}
-
-function renderBlock(b, idx) {
-	const div = document.createElement('div');
-	div.className = 'editable-block dyn-block';
-	div.dataset.idx = idx;
-	const ctrls = `<div class="block-controls"><button type="button" class="ctrl-mini" onclick="moveBlk(${idx},-1)">↑</button><button type="button" class="ctrl-mini" onclick="moveBlk(${idx},1)">↓</button><button type="button" class="ctrl-mini ctrl-del" onclick="delBlk(${idx})">🗑️</button></div>`;
-
-	if (b.type === 'photo' || b.type === 'video') {
-		div.classList.add('media-item');
-		let media = `<img src="${b.url}" alt="" />`;
-		if (b.type === 'video') {
-			if (b.url.includes('youtu')) {
-				const id = b.url.includes('v=') ? b.url.split('v=')[1].split('&')[0] : b.url.split('/').pop();
-				media = `<iframe src="https://youtube.com{id}" allowfullscreen></iframe>`;
-			} else {
-				media = `<video src="${b.url}" controls></video>`;
-			}
-		}
-		div.innerHTML = `${ctrls}${media}<div class="media-caption"><h4 class="d-t" data-editable>${b.title}</h4><p class="d-d" data-editable>${b.desc}</p></div>`;
-		document.getElementById('media-gallery').appendChild(div);
-	} else if (b.type === 'service') {
-		div.classList.add('card');
-		div.innerHTML = `${ctrls}<h3 class="d-t" data-editable>${b.title}</h3><p class="d-d" data-editable>${b.desc}</p>`;
-		document.getElementById('services-grid').appendChild(div);
-	} else {
-		div.classList.add('custom-text-box');
-		div.innerHTML = `${ctrls}<h3 class="d-t" data-editable>${b.title}</h3><p class="d-d" data-editable>${b.desc}</p>`;
-		document.getElementById('custom-blocks-container').appendChild(div);
-	}
-}
-
-window.moveBlk = (i, dir) => {
-	if (!isAuth()) return;
-	const b = getBlocks();
-	if (i + dir < 0 || i + dir >= b.length) return;
-	[b[i], b[i + dir]] = [b[i + dir], b[i]];
-	saveBlocks(b);
-};
-
-window.delBlk = (i) => {
-	if (!isAuth() || !confirm("Blok verwijderen?")) return;
-	const b = getBlocks();
-	b.splice(i, 1);
-	saveBlocks(b);
-};
-
-window.removeStaticBlock = (btn) => {
-	if (isAuth() && confirm("Onderdeel verbergen?")) {
-		btn.closest('.editable-block').style.display = 'none';
-	}
-};
-
-document.addEventListener('DOMContentLoaded', () => {
-	updateOnlineUI(localStorage.getItem('tolerixia_offline') === 'true');
-	document.querySelectorAll('[data-editable]').forEach(el => {
-		const saved = localStorage.getItem('tolerixia_t_' + el.getAttribute('data-editable'));
-		if (saved) el.innerHTML = saved;
-	});
-	getBlocks().forEach((b, i) => renderBlock(b, i));
-	if (isAuth()) openEditor();
-
-	document.addEventListener('input', (e) => {
-		if (!isAuth()) return;
-		const t = e.target.closest('[data-editable]');
-		if (!t) return;
-		const k = t.getAttribute('data-editable');
-		if (k) {
-			localStorage.setItem('tolerixia_t_' + k, t.innerHTML);
-		} else {
-			const b = getBlocks();
-			document.querySelectorAll('.dyn-block').forEach(el => {
-				const i = parseInt(el.dataset.idx);
-				if (b[i]) {
-					b[i].title = el.querySelector('.d-t').innerHTML;
-					b[i].desc = el.querySelector('.d-d').innerHTML;
-				}
-			});
-			localStorage.setItem('tolerixia_blocks', JSON.stringify(b));
-		}
-	});
-
-	async function login() {
-		if (isAuth()) { openEditor(); return; }
-		const p = prompt("Voer je geheime Tolerixia toegangscode in:");
-		if (await verifyCode(p)) {
-			sessionStorage.setItem('tolerixia_auth', EXPECTED_HASH);
-			openEditor();
-		} else if (p !== null) {
-			alert("Onjuiste toegangscode.");
-		}
-	}
-
-	document.getElementById('secret-login-trigger').addEventListener('click', login);
-	document.addEventListener('keydown', (e) => {
-		if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') login();
-	});
-
-	document.getElementById('toggle-online-btn').addEventListener('click', () => {
-		if (!isAuth()) return;
-		const next = !document.body.classList.contains('site-offline');
-		localStorage.setItem('tolerixia_offline', next);
-		updateOnlineUI(next);
-	});
-
-	document.getElementById('add-text-btn').addEventListener('click', () => {
-		if (!isAuth()) return;
-		const title = prompt("Titel:", "Nieuwe sectie") || "Titel";
-		const desc = prompt("Tekst:", "Typ hier uw tekst...") || "Tekst";
-		const b = getBlocks(); b.push({ type: 'text', title, desc }); saveBlocks(b);
-	});
-
-	document.getElementById('add-photo-btn').addEventListener('click', () => {
-		if (!isAuth()) return;
-		const url = prompt("Link (URL) naar foto:"); if (!url) return;
-		const title = prompt("Titel:", "CAD Project") || "Project";
-		const desc = prompt("Beschrijving:", "") || "";
-		const b = getBlocks(); b.push({ type: 'photo', url: url.trim(), title, desc }); saveBlocks(b);
-	});
-
-	document.getElementById('add-video-btn').addEventListener('click', () => {
-		if (!isAuth()) return;
-		const url = prompt("YouTube of MP4 link:"); if (!url) return;
-		const title = prompt("Titel:", "Video") || "Video";
-		const desc = prompt("Beschrijving:", "") || "";
-		const b = getBlocks(); b.push({ type: 'video', url: url.trim(), title, desc }); saveBlocks(b);
-	});
-
-	document.getElementById('add-service-btn').addEventListener('click', () => {
-		if (!isAuth()) return;
-		const title = prompt("Naam dienst:", "Nieuwe Dienst") || "Dienst";
-		const desc = prompt("Uitleg:", "Omschrijving...") || "";
-		const b = getBlocks(); b.push({ type: 'service', title, desc }); saveBlocks(b);
-	});
-
-	document.getElementById('publish-btn').addEventListener('click', () => {
-		if (!isAuth()) return;
-		closeEditor();
-		const html = document.getElementById('main-content').innerHTML;
-		openEditor();
-		navigator.clipboard.writeText(html).then(() => alert("Gekopieerd! Plak dit in GitHub om je wijzigingen live te zetten."));
-	});
-
-	document.getElementById('reset-btn').addEventListener('click', () => {
-		if (isAuth() && confirm("Alle lokale wijzigingen wissen?")) {
-			Object.keys(localStorage).forEach(k => { if (k.startsWith('tolerixia_')) localStorage.removeItem(k); });
-			location.reload();
-		}
-	});
-
-	document.getElementById('logout-btn').addEventListener('click', () => {
-		sessionStorage.removeItem('tolerixia_auth');
-		closeEditor();
-	});
-
-	document.getElementById('send-mail-btn').addEventListener('click', async () => {
-		const name = document.getElementById('c-name').value.trim();
-		const email = document.getElementById('c-email').value.trim();
-		const service = document.getElementById('c-service').value;
-		const phone = document.getElementById('c-phone').value.trim();
-		const message = document.getElementById('c-msg').value.trim();
-		const status = document.getElementById('mail-status');
-
-		if (!name || !email || !message) {
-			status.style.color = "#dc2626";
-			status.textContent = "Vul alstublieft uw naam, e-mailadres en omschrijving in.";
-			return;
-		}
-		status.style.color = "#2563eb";
-		status.textContent = "Bezig met verzenden...";
-
-		try {
-			const res = await fetch("https://formsubmit.co", {
-				method: "POST",
-				headers: { "Content-Type": "application/json", "Accept": "application/json" },
-				body: JSON.stringify({ Naam: name, Email: email, Opdracht: service, Telefoon: phone, Bericht: message, _subject: "Nieuwe aanvraag via Tolerixia website" })
-			});
-			if (res.ok) {
-				status.style.color = "#16a34a";
-				status.textContent = "Bedankt! Uw aanvraag is verzonden naar tolerixia@gmail.com.";
-				document.getElementById('c-name').value = "";
-				document.getElementById('c-email').value = "";
-				document.getElementById('c-phone').value = "";
-				document.getElementById('c-msg').value = "";
-			} else {
-				throw new Error();
-			}
-		} catch {
-			status.style.color = "#dc2626";
-			status.textContent = "Er ging iets mis. Mail rechtstreeks naar tolerixia@gmail.com.";
-		}
-	});
-});
+				<section id="diensten" class="section">
+					<h2 data-editable="services-title">Onze Engineering Diensten</h2>
+					<div class="grid-3" id="services-grid">
+						<div class="card editable-block">
+							<div class="block-controls"><button type="button" class="ctrl-mini ctrl-del" onclick="removeStaticBlock(this)">🗑️</button></div>
+							<h3 data-editable="srv1-title">3D CAD &amp; Productontwerp</h3>
+							<p data-editable="srv1-desc">Van ruwe schets tot productierijpe 3D-modellen (.STEP, .STL) en 2D-werktekeningen met exacte toleranties.</p>
+						</div>
+						<div class="card editable-block">
+							<div class="block-controls"><button type="button" class="ctrl-mini ctrl-del" onclick="removeStaticBlock(this)">🗑️</button></div>
+							<h3 data-editable="srv2-title">Reverse Engineering</h3>
+							<p data-editable="srv2-desc">Geen tekening meer van een gebroken onderdeel? Wij meten het op, tekenen het na in CAD en verbeteren zwakke punten.</p>
+						</div>
+						<div class="card editable-block">
+							<div class="block-controls"><button type="button" class="ctrl-mini ctrl-del" onclick="removeStaticBlock(this)">🗑️</button></div>
+							<h3 data-editable="srv3-title">Revisie &amp; Repair</h3>
