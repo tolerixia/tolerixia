@@ -2,48 +2,149 @@
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead 
+			title="Tolerixia | CAD Engineering, Reverse Engineering & Herstellingen" 
+			description="Nauwkeurig 3D CAD-tekenwerk, reverse engineering en technisch herstel van machineonderdelen in België en Nederland." 
+		/>
+		<style>
+			.hero {
+				padding: 3rem 0 2rem;
+				border-bottom: 1px solid #e5e7eb;
+			}
+			.badge {
+				display: inline-block;
+				background: #eff6ff;
+				color: #1d4ed8;
+				font-weight: 600;
+				font-size: 0.85rem;
+				padding: 0.3rem 0.75rem;
+				border-radius: 999px;
+				margin-bottom: 1rem;
+			}
+			.hero h1 {
+				font-size: 2.5rem;
+				line-height: 1.2;
+				margin-bottom: 1rem;
+			}
+			.hero p {
+				font-size: 1.15rem;
+				color: #4b5563;
+				max-width: 650px;
+				margin-bottom: 1.75rem;
+			}
+			.btn-group {
+				display: flex;
+				gap: 1rem;
+				flex-wrap: wrap;
+			}
+			.btn-primary {
+				background: #111827;
+				color: #ffffff !important;
+				padding: 0.75rem 1.5rem;
+				border-radius: 6px;
+				text-decoration: none;
+				font-weight: 600;
+			}
+			.btn-primary:hover {
+				background: #2563eb;
+			}
+			.btn-secondary {
+				border: 1px solid #d1d5db;
+				color: #111827 !important;
+				padding: 0.75rem 1.5rem;
+				border-radius: 6px;
+				text-decoration: none;
+				font-weight: 600;
+			}
+			.services {
+				padding: 3rem 0;
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+				gap: 1.5rem;
+				margin-top: 1.5rem;
+			}
+			.card {
+				border: 1px solid #e5e7eb;
+				border-radius: 8px;
+				padding: 1.5rem;
+				background: #ffffff;
+			}
+			.card h3 {
+				margin-top: 0;
+				font-size: 1.25rem;
+				margin-bottom: 0.5rem;
+			}
+			.card p {
+				color: #4b5563;
+				font-size: 0.95rem;
+				margin: 0;
+			}
+			.cta-box {
+				background: #f9fafb;
+				border: 1px solid #e5e7eb;
+				border-radius: 8px;
+				padding: 2rem;
+				margin: 2rem 0;
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<section class="hero">
+				<span class="badge">CAD Engineering &amp; Technisch Herstel</span>
+				<h1>Precisie in 3D-ontwerp en herstel van onderdelen.</h1>
+				<p>
+					<strong>Tolerixia</strong> helpt bedrijven en particulieren met nauwkeurig CAD-tekenwerk, 
+					reverse engineering van versleten componenten en duurzame mechanische herstellingen.
+				</p>
+				<div class="btn-group">
+					<a href="#contact" class="btn-primary">Offerte of advies aanvragen</a>
+					<a href="#diensten" class="btn-secondary">Bekijk onze diensten</a>
+				</div>
+			</section>
+
+			<section id="diensten" class="services">
+				<h2>Wat wij doen</h2>
+				<div class="grid">
+					<div class="card">
+						<h3>3D CAD &amp; Productontwerp</h3>
+						<p>
+							Van ruwe schets tot productierijpe 3D-modellen (.STEP, .STL) en 2D-werktekeningen met exacte maattoleranties.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Reverse Engineering</h3>
+						<p>
+							Geen tekening meer van een gebroken onderdeel? Wij meten het op, tekenen het na in CAD en verbeteren zwakke punten.
+						</p>
+					</div>
+					<div class="card">
+						<h3>Revisie &amp; Repair</h3>
+						<p>
+							Herstellen, aanpassen en opnieuw inzetbaar maken van mechanische onderdelen en behuizingen om stilstand te voorkomen.
+						</p>
+					</div>
+				</div>
+			</section>
+
+			<section id="contact" class="cta-box">
+				<h2>Klaar om een onderdeel te laten tekenen of herstellen?</h2>
+				<p>
+					Stuur een foto, schets of technische vraag door. Je ontvangt snel een helder voorstel op maat.
+				</p>
+				<p>
+					<strong>E-mail:</strong> <a href="mailto:info@tolerixia.be">info@tolerixia.be</a><br />
+					<strong>Regio:</strong> België &amp; Nederland
+				</p>
+			</section>
 		</main>
 		<Footer />
 	</body>
