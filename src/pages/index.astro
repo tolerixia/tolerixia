@@ -123,9 +123,9 @@ import Footer from '../components/Footer.astro';
 			.btn-status-offline { background: #dc2626; color: white; }
 			.btn-publish { background: #f59e0b; color: #0f172a; }
 			.btn-reset { background: #374151; color: #e5e7eb; font-size: 0.8rem; }
-			.btn-logout { background: transparent; border: 1px solid #4b5563; color: #d1d5db; margin-top: auto; }
+			.btn-logout { background: transparent; border: 1px solid #4b5563; color: #d1d5db; margin-top: 0.5rem; }
 
-			/* VISUELE EDIT HULPMIDDELEN OP DE PAGINA */
+			/* VISUELE EDIT HULPMIDDELEN */
 			body.editor-open [data-editable] {
 				outline: 1px dashed #3b82f6;
 				outline-offset: 4px;
@@ -165,7 +165,7 @@ import Footer from '../components/Footer.astro';
 			.ctrl-mini:hover { background: #2563eb; }
 			.ctrl-del:hover { background: #dc2626; }
 
-			/* OFFLINE / ONDERHOUD SCHERM */
+			/* OFFLINE SCHERM */
 			#offline-screen {
 				display: none;
 				min-height: 70vh;
@@ -182,7 +182,7 @@ import Footer from '../components/Footer.astro';
 			body.site-offline #main-content { display: none; }
 			body.site-offline #offline-screen { display: flex; }
 
-			/* WEBSITE STYLING */
+			/* WEBSITE LAY-OUT */
 			.hero {
 				padding: 4rem 0 3rem;
 				border-bottom: 1px solid var(--border);
@@ -252,7 +252,7 @@ import Footer from '../components/Footer.astro';
 			.card h3 { margin-top: 0; font-size: 1.25rem; }
 			.card p { color: var(--text-muted); margin-bottom: 0; font-size: 0.95rem; }
 
-			/* PORTFOLIO & EXTRA BLOKKEN */
+			/* PORTFOLIO & MEDIA */
 			.media-grid {
 				display: grid;
 				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -348,7 +348,7 @@ import Footer from '../components/Footer.astro';
 			}
 			.submit-btn:hover { background: var(--accent-hover); }
 
-			/* SUBTIELE ADMIN LOGIN KNOP */
+			/* ADMIN LOGIN KNOP ONDERAAN */
 			#secret-login-trigger {
 				display: block;
 				text-align: center;
@@ -378,19 +378,19 @@ import Footer from '../components/Footer.astro';
 			<div class="jw-section">
 				<span class="jw-label">Element Toevoegen</span>
 				<div class="jw-elements-grid">
-					<button class="jw-block-btn" id="add-text-btn">
+					<button type="button" class="jw-block-btn" id="add-text-btn">
 						<span class="icon">📝</span>
 						Tekstblok
 					</button>
-					<button class="jw-block-btn" id="add-photo-btn">
+					<button type="button" class="jw-block-btn" id="add-photo-btn">
 						<span class="icon">🖼️</span>
 						Foto
 					</button>
-					<button class="jw-block-btn" id="add-video-btn">
+					<button type="button" class="jw-block-btn" id="add-video-btn">
 						<span class="icon">🎬</span>
 						Video
 					</button>
-					<button class="jw-block-btn" id="add-service-btn">
+					<button type="button" class="jw-block-btn" id="add-service-btn">
 						<span class="icon">⚙️</span>
 						Dienstkaart
 					</button>
@@ -402,6 +402,6 @@ import Footer from '../components/Footer.astro';
 
 			<div class="jw-section">
 				<span class="jw-label">Opslaan &amp; Publiceren</span>
-				<button id="publish-btn" class="jw-action-btn btn-publish">
+				<button type="button" id="publish-btn" class="jw-action-btn btn-publish">
 					🚀 Kopieer voor Live Site
 				</button>
