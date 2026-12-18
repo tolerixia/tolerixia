@@ -19,61 +19,153 @@ import Footer from '../components/Footer.astro';
 				--bg-light: #f8fafc;
 				--border: #e2e8f0;
 				--text-muted: #475569;
+				--sidebar-width: 280px;
 			}
 			body {
 				font-family: system-ui, -apple-system, sans-serif;
 				color: var(--primary);
 				line-height: 1.6;
+				margin: 0;
+				transition: padding-left 0.25s ease;
 			}
-			/* Admin Toolbar (Alleen zichtbaar na inloggen met jouw code) */
-			#admin-bar {
-				display: none;
+			body.editor-open {
+				padding-left: var(--sidebar-width);
+			}
+
+			/* JOUWWEB-STIJL ZIJBALK EDITOR */
+			#jw-sidebar {
 				position: fixed;
-				bottom: 20px;
-				right: 20px;
-				background: #0f172a;
-				color: white;
-				padding: 14px 18px;
-				border-radius: 12px;
-				box-shadow: 0 10px 25px rgba(0,0,0,0.35);
-				z-index: 9999;
-				gap: 10px;
-				flex-wrap: wrap;
-				align-items: center;
-				border: 1px solid #334155;
-			}
-			#admin-bar.active {
+				top: 0;
+				left: calc(-1 * var(--sidebar-width));
+				width: var(--sidebar-width);
+				height: 100vh;
+				background: #111827;
+				color: #f8fafc;
+				z-index: 10000;
 				display: flex;
+				flex-direction: column;
+				border-right: 1px solid #374151;
+				box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+				transition: left 0.25s ease;
+				overflow-y: auto;
 			}
-			.admin-btn {
-				padding: 8px 14px;
-				border-radius: 6px;
+			body.editor-open #jw-sidebar {
+				left: 0;
+			}
+			.jw-header {
+				padding: 1.25rem;
+				background: #030712;
+				border-bottom: 1px solid #1f2937;
+			}
+			.jw-header h3 {
+				margin: 0;
+				font-size: 1.1rem;
+				color: #60a5fa;
+			}
+			.jw-header p {
+				margin: 0.25rem 0 0;
+				font-size: 0.78rem;
+				color: #9ca3af;
+			}
+			.jw-section {
+				padding: 1rem 1.25rem;
+				border-bottom: 1px solid #1f2937;
+			}
+			.jw-label {
+				font-size: 0.72rem;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: #9ca3af;
+				font-weight: 700;
+				margin-bottom: 0.75rem;
+				display: block;
+			}
+			.jw-elements-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 0.6rem;
+			}
+			.jw-block-btn {
+				background: #1f2937;
+				border: 1px solid #374151;
+				color: #f3f4f6;
+				padding: 0.75rem 0.5rem;
+				border-radius: 8px;
+				cursor: pointer;
+				text-align: center;
+				font-size: 0.82rem;
+				font-weight: 600;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				gap: 0.35rem;
+				transition: 0.15s;
+			}
+			.jw-block-btn:hover {
+				background: #2563eb;
+				border-color: #3b82f6;
+			}
+			.jw-block-btn span.icon {
+				font-size: 1.25rem;
+			}
+			.jw-action-btn {
+				width: 100%;
+				padding: 0.75rem;
+				border-radius: 8px;
 				border: none;
 				font-weight: 600;
-				font-size: 0.85rem;
+				font-size: 0.88rem;
 				cursor: pointer;
-				transition: 0.2s;
+				margin-bottom: 0.5rem;
+				text-align: center;
 			}
-			.btn-online { background: #16a34a; color: white; }
-			.btn-offline { background: #dc2626; color: white; }
-			.btn-edit { background: #2563eb; color: white; }
-			.btn-media { background: #7c3aed; color: white; }
-			.btn-export { background: #f59e0b; color: #0f172a; }
-			.btn-logout { background: #475569; color: white; }
+			.btn-status-online { background: #16a34a; color: white; }
+			.btn-status-offline { background: #dc2626; color: white; }
+			.btn-publish { background: #f59e0b; color: #0f172a; }
+			.btn-reset { background: #374151; color: #e5e7eb; font-size: 0.8rem; }
+			.btn-logout { background: transparent; border: 1px solid #4b5563; color: #d1d5db; margin-top: auto; }
 
-			/* Highlight bij tekst bewerken */
-			body.edit-mode [data-editable] {
-				outline: 2px dashed #2563eb;
+			/* VISUELE EDIT HULPMIDDELEN OP DE PAGINA */
+			body.editor-open [data-editable] {
+				outline: 1px dashed #3b82f6;
 				outline-offset: 4px;
 				border-radius: 4px;
 				cursor: text;
 			}
-			body.edit-mode [data-editable]:focus {
+			body.editor-open [data-editable]:focus {
 				outline: 2px solid #16a34a;
 				background: #eff6ff;
 			}
+			.editable-block {
+				position: relative;
+			}
+			.block-controls {
+				display: none;
+				position: absolute;
+				top: 8px;
+				right: 8px;
+				background: #0f172a;
+				border-radius: 6px;
+				padding: 4px;
+				gap: 4px;
+				z-index: 50;
+			}
+			body.editor-open .editable-block:hover .block-controls {
+				display: flex;
+			}
+			.ctrl-mini {
+				background: #1e293b;
+				color: white;
+				border: none;
+				border-radius: 4px;
+				padding: 4px 8px;
+				font-size: 0.75rem;
+				cursor: pointer;
+			}
+			.ctrl-mini:hover { background: #2563eb; }
+			.ctrl-del:hover { background: #dc2626; }
 
-			/* Offline / Onderhoudsscherm */
+			/* OFFLINE / ONDERHOUD SCHERM */
 			#offline-screen {
 				display: none;
 				min-height: 70vh;
@@ -87,14 +179,10 @@ import Footer from '../components/Footer.astro';
 				margin: 2rem 0;
 				border: 1px solid var(--border);
 			}
-			body.site-offline #main-content {
-				display: none;
-			}
-			body.site-offline #offline-screen {
-				display: flex;
-			}
+			body.site-offline #main-content { display: none; }
+			body.site-offline #offline-screen { display: flex; }
 
-			/* Professionele Lay-out */
+			/* WEBSITE STYLING */
 			.hero {
 				padding: 4rem 0 3rem;
 				border-bottom: 1px solid var(--border);
@@ -164,7 +252,7 @@ import Footer from '../components/Footer.astro';
 			.card h3 { margin-top: 0; font-size: 1.25rem; }
 			.card p { color: var(--text-muted); margin-bottom: 0; font-size: 0.95rem; }
 
-			/* Portfolio / Foto's & Video's */
+			/* PORTFOLIO & EXTRA BLOKKEN */
 			.media-grid {
 				display: grid;
 				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -185,12 +273,25 @@ import Footer from '../components/Footer.astro';
 				border: none;
 			}
 			.media-caption {
-				padding: 1rem;
+				padding: 1.25rem;
 			}
-			.media-caption h4 { margin: 0 0 0.25rem; font-size: 1.05rem; }
-			.media-caption p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+			.media-caption h4 { margin: 0 0 0.35rem; font-size: 1.1rem; }
+			.media-caption p { margin: 0; font-size: 0.92rem; color: var(--text-muted); }
 
-			/* Werkwijze Stappen */
+			#custom-blocks-container {
+				display: flex;
+				flex-direction: column;
+				gap: 1.5rem;
+				margin-top: 2rem;
+			}
+			.custom-text-box {
+				padding: 1.75rem;
+				border: 1px solid var(--border);
+				border-radius: 10px;
+				background: #fff;
+			}
+
+			/* WERKWIJZE */
 			.step-num {
 				display: inline-flex;
 				align-items: center;
@@ -204,7 +305,7 @@ import Footer from '../components/Footer.astro';
 				margin-bottom: 0.75rem;
 			}
 
-			/* Contactformulier */
+			/* CONTACTFORMULIER */
 			.contact-box {
 				background: var(--bg-light);
 				border: 1px solid var(--border);
@@ -247,7 +348,7 @@ import Footer from '../components/Footer.astro';
 			}
 			.submit-btn:hover { background: var(--accent-hover); }
 
-			/* Subtiele Admin Login Knop onderaan */
+			/* SUBTIELE ADMIN LOGIN KNOP */
 			#secret-login-trigger {
 				display: block;
 				text-align: center;
@@ -260,78 +361,47 @@ import Footer from '../components/Footer.astro';
 		</style>
 	</head>
 	<body>
-		<Header />
-
-		<main>
-			<!-- OFFLINE / ONDERHOUD SCHERM -->
-			<div id="offline-screen">
-				<span class="badge">Onderhoud / Maintenance</span>
-				<h1>Tolerixia is momenteel tijdelijk offline</h1>
-				<p>Wij werken achter de schermen aan nieuwe CAD-projecten en updates. Neem voor dringende herstellingen contact op via <a href="mailto:tolerixia@gmail.com">tolerixia@gmail.com</a>.</p>
+		<!-- JOUWWEB-STIJL ZIJBALK EDITOR -->
+		<aside id="jw-sidebar">
+			<div class="jw-header">
+				<h3>Tolerixia Studio</h3>
+				<p>Visuele Website Editor</p>
 			</div>
 
-			<!-- LIVE WEBSITE INHOUD -->
-			<div id="main-content">
-				<!-- HERO -->
-				<section class="hero">
-					<span class="badge" data-editable="hero-badge">CAD Engineering &amp; Technisch Herstel</span>
-					<h1 data-editable="hero-title">Precisie in 3D-ontwerp en herstel van machineonderdelen.</h1>
-					<p data-editable="hero-desc">
-						<strong>Tolerixia</strong> helpt bedrijven en particulieren met nauwkeurig CAD-tekenwerk, reverse engineering van versleten componenten en duurzame mechanische herstellingen.
-					</p>
-					<div class="btn-group">
-						<a href="#contact" class="btn-primary">Offerte of advies aanvragen</a>
-						<a href="#projecten" class="btn-secondary">Bekijk realisaties</a>
-					</div>
-				</section>
+			<div class="jw-section">
+				<span class="jw-label">Website Status</span>
+				<button id="toggle-online-btn" class="jw-action-btn btn-status-offline">
+					● Site staat ONLINE (Zet Offline)
+				</button>
+			</div>
 
-				<!-- DIENSTEN -->
-				<section id="diensten" class="section">
-					<h2 data-editable="services-title">Onze Engineering Diensten</h2>
-					<div class="grid-3">
-						<div class="card">
-							<h3 data-editable="srv1-title">3D CAD &amp; Productontwerp</h3>
-							<p data-editable="srv1-desc">Van ruwe schets tot productierijpe 3D-modellen (.STEP, .STL) en 2D-werktekeningen met exacte maattoleranties.</p>
-						</div>
-						<div class="card">
-							<h3 data-editable="srv2-title">Reverse Engineering</h3>
-							<p data-editable="srv2-desc">Geen tekening meer van een gebroken onderdeel? Wij meten het op, tekenen het na in CAD en verbeteren zwakke punten.</p>
-						</div>
-						<div class="card">
-							<h3 data-editable="srv3-title">Revisie &amp; Repair</h3>
-							<p data-editable="srv3-desc">Herstellen, aanpassen en opnieuw inzetbaar maken van mechanische onderdelen en behuizingen om stilstand te voorkomen.</p>
-						</div>
-					</div>
-				</section>
+			<div class="jw-section">
+				<span class="jw-label">Element Toevoegen</span>
+				<div class="jw-elements-grid">
+					<button class="jw-block-btn" id="add-text-btn">
+						<span class="icon">📝</span>
+						Tekstblok
+					</button>
+					<button class="jw-block-btn" id="add-photo-btn">
+						<span class="icon">🖼️</span>
+						Foto
+					</button>
+					<button class="jw-block-btn" id="add-video-btn">
+						<span class="icon">🎬</span>
+						Video
+					</button>
+					<button class="jw-block-btn" id="add-service-btn">
+						<span class="icon">⚙️</span>
+						Dienstkaart
+					</button>
+				</div>
+				<p style="font-size: 0.78rem; color: #9ca3af; margin-top: 0.75rem; margin-bottom: 0;">
+					Tip: Klik direct op eender welke tekst op de pagina om deze aan te passen.
+				</p>
+			</div>
 
-				<!-- PORTFOLIO / FOTO'S & VIDEO'S -->
-				<section id="projecten" class="section">
-					<h2 data-editable="portfolio-title">Recente Projecten &amp; CAD Realisaties</h2>
-					<p data-editable="portfolio-sub" style="color: var(--text-muted);">Een greep uit onze 3D-modellen, herstellingen en maatwerkonderdelen.</p>
-					
-					<div class="media-grid" id="media-gallery">
-						<div class="media-item">
-							<img src="https://unsplash.com" alt="CAD 3D ontwerp" />
-							<div class="media-caption">
-								<h4 data-editable="proj1-title">Tandwielkast Reverse Engineering</h4>
-								<p data-editable="proj1-desc">Opmeting en 3D-reconstructie van een niet langer leverbaar industrieel tandwiel.</p>
-							</div>
-						</div>
-						<div class="media-item">
-							<img src="https://unsplash.com" alt="Mechanische herstelling" />
-							<div class="media-caption">
-								<h4 data-editable="proj2-title">Behuizing &amp; Lagerpassing Herstel</h4>
-								<p data-editable="proj2-desc">Precisie-aanpassing en versterking van een gescheurde aluminium montagebeugel.</p>
-							</div>
-						</div>
-					</div>
-				</section>
-
-				<!-- WERKWIJZE -->
-				<section class="section">
-					<h2 data-editable="process-title">Hoe wij werken</h2>
-					<div class="grid-3">
-						<div class="card">
-							<div class="step-num">1</div>
-							<h3 data-editable="step1-title">Analyse &amp; Opmeting</h3>
-
+			<div class="jw-section">
+				<span class="jw-label">Opslaan &amp; Publiceren</span>
+				<button id="publish-btn" class="jw-action-btn btn-publish">
+					🚀 Kopieer voor Live Site
+				</button>
